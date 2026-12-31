@@ -899,6 +899,169 @@ func SendJsonhttpIgnoreCertTimeout(jsonstr string, urlstr string, seconds time.D
 	return string(curlBody), nil
 }
 
+// send a delete request via http and return the response
+func SendDeletehttp(urlstr string) (string, error) {
+	var err error
+
+	req, err := http.NewRequest("DELETE", urlstr, nil)
+
+	if err != nil {
+		return "error", err
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "error", err
+	}
+
+	defer resp.Body.Close()
+	curlBody, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return "error", err
+	}
+
+	return string(curlBody), nil
+}
+
+func SendDeletehttpIgnoreCert(urlstr string) (string, error) {
+	var err error
+	tr := &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	}
+
+	client := &http.Client{Transport: tr, Timeout: 2 * time.Second}
+	req, err := http.NewRequest("DELETE", urlstr, nil)
+	if err != nil {
+		return "error", err
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		if os.IsTimeout(err) {
+			return "timeout", err
+		}
+
+		return "error", err
+	}
+
+	defer resp.Body.Close()
+	curlBody, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return "error", err
+	}
+
+	return string(curlBody), nil
+}
+
+func SendDeletehttpIgnoreCertTimeout(urlstr string, seconds time.Duration) (string, error) {
+	var err error
+	tr := &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	}
+
+	client := &http.Client{
+		Transport: tr,
+		Timeout:   seconds * time.Second,
+	}
+
+	req, err := http.NewRequest("DELETE", urlstr, nil)
+	if err != nil {
+		return "error", err
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		if os.IsTimeout(err) {
+			return "timeout", err
+		}
+
+		return "error", err
+	}
+
+	defer resp.Body.Close()
+	curlBody, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return "error", err
+	}
+
+	return string(curlBody), nil
+}
+
+func SendDeletehttpIgnoreCertTimeoutBasicAuth(urlstr string, seconds time.Duration, username string, password string) (string, error) {
+	var err error
+	tr := &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	}
+
+	client := &http.Client{
+		Transport: tr,
+		Timeout:   seconds * time.Second,
+	}
+
+	req, err := http.NewRequest("DELETE", urlstr, nil)
+	if err != nil {
+		return "error", err
+	}
+
+	req.SetBasicAuth(username, password)
+	resp, err := client.Do(req)
+	if err != nil {
+		if os.IsTimeout(err) {
+			return "timeout", err
+		}
+
+		return "error", err
+	}
+
+	defer resp.Body.Close()
+	curlBody, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return "error", err
+	}
+
+	return string(curlBody), nil
+}
+
+func SendDeletehttpIgnoreCertTimeoutBearer(urlstr string, seconds time.Duration, token string) (string, error) {
+	var err error
+	tr := &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	}
+
+	client := &http.Client{
+		Transport: tr,
+		Timeout:   seconds * time.Second,
+	}
+
+	req, err := http.NewRequest("DELETE", urlstr, nil)
+	if err != nil {
+		return "error", err
+	}
+
+	req.Header.Set("Authorization", "Bearer "+token)
+	resp, err := client.Do(req)
+	if err != nil {
+		if os.IsTimeout(err) {
+			return "timeout", err
+		}
+
+		return "error", err
+	}
+
+	defer resp.Body.Close()
+	curlBody, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return "error", err
+	}
+
+	return string(curlBody), nil
+}
+
 // send a get request via http and return the response
 func SendGethttp(urlstr string) (string, error) {
 	var err error
